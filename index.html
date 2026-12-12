@@ -1,0 +1,221 @@
+<!-- Declaración del tipo de documento: indica al navegador que usamos HTML5 -->
+<!DOCTYPE html>
+
+<!-- Etiqueta raíz del documento. "lang='es-CL'" ayuda a lectores de pantalla y buscadores a saber que está en español de Chile -->
+<html lang="es-CL">
+
+<!-- Cabecera técnica: contiene metadatos y estilos que no se muestran directamente como contenido -->
+<head>
+  <!-- Define la codificación de caracteres UTF-8 para soportar tildes, la letra "ñ" y símbolos -->
+  <meta charset="UTF-8">
+
+  <!-- Configura la vista adaptable para teléfonos móviles y tablets (escala inicial 1:1) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Título que aparece en la pestaña del navegador -->
+  <title>Reportar Incidente | APP BCP CHILE</title>
+
+  <!-- Bloque de estilos CSS embebido (sin frameworks externos) -->
+  <style>
+    /* Selector universal: asegura que el relleno (padding) y bordes no aumenten el tamaño total de las cajas */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Estilos generales del cuerpo de la página */
+    body {
+      font-family: system-ui, -apple-system, sans-serif; /* Usa la fuente nativa del sistema operativo */
+      background-color: #f4f6f8; /* Fondo gris muy suave para descansar la vista */
+      color: #1f2937; /* Color de texto gris oscuro para buen contraste */
+      margin: 0; /* Elimina el margen por defecto del navegador */
+      padding: 1.5rem 1rem; /* Espacio interior para que el contenido no toque los bordes en móviles */
+      line-height: 1.5; /* Altura de línea cómoda para la lectura */
+    }
+
+    /* Contenedor principal centrado con ancho máximo ideal para formularios */
+    .contenedor {
+      max-width: 600px;
+      margin: 0 auto; /* Centra el bloque horizontalmente */
+      background-color: #ffffff; /* Fondo blanco tipo tarjeta */
+      padding: 2rem; /* Espacio interno amplio */
+      border-radius: 8px; /* Bordes ligeramente redondeados */
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* Sombra sutil para dar profundidad */
+    }
+
+    /* Cabecera interna del formulario */
+    header {
+      border-bottom: 2px solid #e5e7eb; /* Línea divisoria inferior */
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+    }
+
+    /* Título principal */
+    h1 {
+      font-size: 1.5rem;
+      color: #0f172a;
+      margin: 0 0 0.25rem 0;
+    }
+
+    /* Subtítulo descriptivo */
+    .subtitulo {
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin: 0;
+    }
+
+    /* Agrupación vertical para cada campo del formulario */
+    .campo-grupo {
+      margin-bottom: 1.25rem;
+    }
+
+    /* Etiquetas de texto que describen cada campo */
+    label {
+      display: block; /* Hace que la etiqueta ocupe su propia línea */
+      font-weight: 600; /* Texto seminegrita para destacar el nombre del campo */
+      margin-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    /* Estilos compartidos para cajas de texto, listas desplegables y área de texto */
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%; /* Ocupa todo el ancho disponible */
+      padding: 0.65rem 0.75rem;
+      font-size: 1rem;
+      font-family: inherit; /* Hereda la fuente del body */
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background-color: #ffffff;
+    }
+
+    /* Estilo visual cuando el usuario selecciona o navega dentro de un campo (accesibilidad) */
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #1d4ed8; /* Borde azul institucional al enfocar */
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15); /* Halo de enfoque visible */
+    }
+
+    /* Permite redimensionar el área de texto solo de forma vertical */
+    textarea {
+      resize: vertical;
+    }
+
+    /* Botón principal de envío */
+    button[type="submit"] {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #b91c1c; /* Color rojo de alerta operativa */
+      border: none;
+      border-radius: 6px;
+      cursor: pointer; /* Cambia el puntero a una mano al pasar sobre el botón */
+    }
+
+    /* Cambio sutil de color al pasar el mouse sobre el botón */
+    button[type="submit"]:hover {
+      background-color: #991b1b;
+    }
+
+    /* Pie de página informativo */
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+
+<!-- Cuerpo visible de la página web -->
+<body>
+
+  <!-- Contenedor visual que agrupa la aplicación -->
+  <div class="contenedor">
+
+    <!-- Etiqueta semántica de cabecera: identifica el título y propósito de la vista -->
+    <header>
+      <h1>APP BCP CHILE</h1>
+      <p class="subtitulo">Registro de Incidente Operativo (Continuidad ISO 22301)</p>
+    </header>
+
+    <!-- Etiqueta semántica principal: contiene el contenido único y central de la página -->
+    <main>
+      <!-- Formulario HTML: 'action' definirá en el futuro la ruta del backend (ej. Node.js/n8n) y 'method="POST"' enviará los datos de forma segura -->
+      <form action="#" method="POST">
+
+        <!-- Campo 1: Sitio afectado -->
+        <div class="campo-grupo">
+          <!-- 'for="sitio"' vincula la etiqueta con el input que tiene 'id="sitio"' -->
+          <label for="sitio">Sitio afectado *</label>
+          <!-- Campo de texto de una línea. 'required' impide enviar el formulario vacío -->
+          <input
+            type="text"
+            id="sitio"
+            name="sitio_afectado"
+            placeholder="Ej: Nodo Santiago Centro / Estación Base Norte"
+            required
+          >
+        </div>
+
+        <!-- Campo 2: Tipo de incidente -->
+        <div class="campo-grupo">
+          <label for="tipo">Tipo de incidente *</label>
+          <!-- Lista desplegable obligatoria -->
+          <select id="tipo" name="tipo_incidente" required>
+            <!-- Opción inicial deshabilitada para obligar al usuario a elegir una categoría válida -->
+            <option value="" disabled selected>Seleccione una opción...</option>
+            <option value="corte_energia">Corte de energía</option>
+            <option value="falla_enlace">Falla de enlace</option>
+            <option value="alerta_senapred">Alerta climática SENAPRED</option>
+            <option value="incidente_seguridad">Incidente de seguridad</option>
+          </select>
+        </div>
+
+        <!-- Campo 3: Severidad -->
+        <div class="campo-grupo">
+          <label for="severidad">Severidad *</label>
+          <select id="severidad" name="severidad" required>
+            <option value="" disabled selected>Seleccione el nivel de severidad...</option>
+            <option value="baja">Baja</option>
+            <option value="media">Media</option>
+            <option value="alta">Alta</option>
+            <option value="critica">Crítica</option>
+          </select>
+        </div>
+
+        <!-- Campo 4: Descripción del incidente -->
+        <div class="campo-grupo">
+          <label for="descripcion">Descripción del incidente *</label>
+          <!-- Área de texto multilínea. 'rows="4"' define su altura inicial en 4 líneas -->
+          <textarea
+            id="descripcion"
+            name="descripcion"
+            rows="4"
+            placeholder="Detalle lo ocurrido, servicios impactados y primeras acciones en terreno..."
+            required
+          ></textarea>
+        </div>
+
+        <!-- Campo 5: Botón de envío -->
+        <div>
+          <!-- 'type="submit"' dispara la validación nativa del navegador y envía el formulario -->
+          <button type="submit">Enviar reporte de incidente</button>
+        </div>
+
+      </form>
+    </main>
+
+    <!-- Etiqueta semántica de pie de página -->
+    <footer>
+      <p>Campos marcados con * son obligatorios.</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>
