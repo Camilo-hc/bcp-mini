@@ -1,1 +1,1 @@
-﻿Estado inicial: En alerta preventiva
+Estado inicial: Operativo con alerta preventiva
