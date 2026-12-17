@@ -37,3 +37,11 @@ export function obtenerResumenIncidente(incidente: Incidente | null): string {
   const cierre = incidente.notasCierre?.trim() ?? "Sin notas de cierre registradas";
   return `[${incidente.id}] ${incidente.sitio} — ${cierre}`;
 }
+
+/** Genera la clase CSS de severidad sin tildes ni mayúsculas (ej. "severidad-critica"). */
+export function obtenerClaseSeveridad(severidad: Severidad): string {
+  return `severidad-${severidad
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")}`;
+}
