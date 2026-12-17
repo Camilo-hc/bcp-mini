@@ -1,2 +1,23 @@
-﻿node_modules/
+﻿# Dependencias y builds
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Variables de entorno y credenciales (nunca subir a Git)
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*secrets*.json
+
+# Logs y temporales
+logs/
+*.log
+npm-debug.log*
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db

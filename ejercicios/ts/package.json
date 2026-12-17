@@ -2,9 +2,10 @@
   "name": "bcp-mini",
   "version": "1.0.0",
   "description": "Sistema de gestión de incidentes BCP/DRP (Práctica APP BCP CHILE).",
-  "main": "clima-sitios.js",
+  "main": "incidentes.ts",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node incidentes.ts",
+    "check": "tsc --noEmit"
   },
   "repository": {
     "type": "git",
