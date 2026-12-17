@@ -1,0 +1,45 @@
+import type { Incidente } from "../types/bcp";
+
+export const INCIDENTES_INICIALES: Incidente[] = [
+  {
+    id: "INC-01",
+    sitio: "Nodo Antofagasta",
+    tipo: "Corte de energía",
+    severidad: "Crítica",
+    estado: "Abierto",
+    rtoMin: 120,
+    minutosTranscurridos: 45,
+    reportadoPor: "NOC/SOC",
+  },
+  {
+    id: "INC-02",
+    sitio: "Faena Calama",
+    tipo: "Falla de enlace",
+    severidad: "Alta",
+    estado: "En progreso",
+    rtoMin: 180,
+    minutosTranscurridos: 195,
+    reportadoPor: "Supervisor FSO",
+  },
+  {
+    id: "INC-03",
+    sitio: "Base Puerto Montt",
+    tipo: "Alerta SENAPRED",
+    severidad: "Media",
+    estado: "Abierto",
+    rtoMin: 240,
+    minutosTranscurridos: 80,
+    reportadoPor: "EHSQ",
+  },
+  {
+    id: "INC-04",
+    sitio: "Data Center Santiago",
+    tipo: "Corte de energía",
+    severidad: "Baja",
+    estado: "Cerrado",
+    rtoMin: 300,
+    minutosTranscurridos: 40,
+    reportadoPor: "Tecnico",
+    notasCierre: "Respaldo de grupo electrógeno verificado y red normalizada.",
+  },
+];
