@@ -1,0 +1,121 @@
+{
+  "name": "01-check-rto",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f8828e2d-754a-48b8-9a8f-729a1d6fe777",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "03de4ea5-cf36-472d-ad5c-eb855e2675c5",
+              "name": "id",
+              "value": "INC-02",
+              "type": "string"
+            },
+            {
+              "id": "f88e5117-9801-43cf-a659-cd33440876a5",
+              "name": "rtoMin",
+              "value": 180,
+              "type": "number"
+            },
+            {
+              "id": "1ed0a27e-a0e2-4fdf-a00b-bb91c4bba8ce",
+              "name": "minutosTranscurridos",
+              "value": 195,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "919f0503-119c-466f-9fb1-8705a5ea7b61",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a21d1ab2-e92b-4216-9a75-5511670a30fa",
+              "leftValue": "={{ $json.minutosTranscurridos }}",
+              "rightValue": "={{ $json.rtoMin }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "029efdc1-5bd1-4cf6-98f8-efc6b74d6e01",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e77f532b-4e9b-4c65-83ec-c40ab9c65026",
+  "meta": {
+    "instanceId": "3159683127f45aac9363887287470a8f700d44ea41ad4fc38e7805a523a18796"
+  },
+  "nodeGroups": [],
+  "id": "pKKHRlNPn18EfUII",
+  "tags": []
+}
