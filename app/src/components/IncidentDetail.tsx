@@ -8,6 +8,11 @@ interface IncidentDetailProps {
   onReintentar: () => void;
 }
 
+// Los incidentes de ejemplo pueden carecer de estos campos.
+function textoDetalle(valor: string | undefined, alternativa: string) {
+  return valor?.trim() || alternativa;
+}
+
 export function IncidentDetail({
   incidentes,
   cargando,
@@ -79,23 +84,28 @@ export function IncidentDetail({
           <dt>Estado operativo</dt>
           <dd>{incidente.estado}</dd>
         </div>
-
         <div className="detalle-dato">
           <dt>Reportado por (Rol)</dt>
           <dd>{incidente.reportadoPor}</dd>
         </div>
-
         <div className="detalle-dato">
           <dt>RTO objetivo</dt>
           <dd>{incidente.rtoMin} min</dd>
         </div>
-
         <div className="detalle-dato">
           <dt>Minutos transcurridos</dt>
           <dd className={rtoIncumplido ? "rto-alerta" : "rto-ok"}>
             {incidente.minutosTranscurridos} min{" "}
             {rtoIncumplido ? "(RTO excedido)" : "(En plazo)"}
           </dd>
+        </div>
+        <div className="detalle-dato bcp-detalle-ancho">
+          <dt>Técnico responsable</dt>
+          <dd>{textoDetalle(incidente.tecnico, "Sin técnico informado")}</dd>
+        </div>
+        <div className="detalle-dato bcp-detalle-ancho">
+          <dt>Descripción del incidente</dt>
+          <dd>{textoDetalle(incidente.descripcion, "Sin descripción registrada")}</dd>
         </div>
       </dl>
 

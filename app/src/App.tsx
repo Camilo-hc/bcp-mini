@@ -43,7 +43,11 @@ async function obtenerIncidentesDesdeApi(
 }
 
 function App() {
-  const [incidentes, setIncidentes] = useState<Incidente[]>([]);
+  // Reintentar solo vuelve a cargar los datos iniciales.
+  const [iniciales, setIniciales] = useState<Incidente[]>([]);
+  const [nuevos, setNuevos] = useState<Incidente[]>([]);
+  const [confirmacion, setConfirmacion] = useState<Incidente | null>(null);
+  const incidentes = [...nuevos, ...iniciales];
   const [cargando, setCargando] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -54,7 +58,7 @@ function App() {
 
     const resultado = await obtenerIncidentesDesdeApi(url);
     if (resultado.datos) {
-      setIncidentes(resultado.datos);
+      setIniciales(resultado.datos);
     } else {
       setError(resultado.error);
     }
@@ -77,7 +81,7 @@ function App() {
       }
 
       if (resultado.datos) {
-        setIncidentes(resultado.datos);
+        setIniciales(resultado.datos);
       } else {
         setError(resultado.error);
       }
@@ -91,8 +95,15 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!confirmacion) return;
+    const temporizador = window.setTimeout(() => setConfirmacion(null), 5000);
+    return () => window.clearTimeout(temporizador);
+  }, [confirmacion]);
+
   function handleAgregarIncidente(nuevo: Incidente) {
-    setIncidentes((prev) => [nuevo, ...prev]);
+    setNuevos((prev) => [nuevo, ...prev]);
+    setConfirmacion(nuevo);
     navigate("/");
   }
 
@@ -132,6 +143,23 @@ function App() {
       </header>
 
       <main>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          {confirmacion && (
+            <div className="bcp-confirmacion">
+              <div>
+                <strong>n8n recibió el incidente {confirmacion.id}.</strong>
+                <div>{confirmacion.sitio} · Severidad {confirmacion.severidad}</div>
+              </div>
+              <button
+                type="button"
+                aria-label="Cerrar confirmación"
+                onClick={() => setConfirmacion(null)}
+              >
+                ×
+              </button>
+            </div>
+          )}
+        </div>
         <Routes>
           <Route
             path="/"
@@ -160,6 +188,7 @@ function App() {
                     <button
                       type="button"
                       className="btn-secundario"
+                      disabled={cargando}
                       onClick={() => void cargarDesdeUrl(URL_ERROR_PRUEBA)}
                     >
                       Probar error
@@ -193,10 +222,25 @@ function App() {
             path="/nuevo"
             element={
               <div className="nuevo-contenedor">
-                <IncidentForm
-                  totalIncidentes={incidentes.length}
-                  onAgregarIncidente={handleAgregarIncidente}
-                />
+                {cargando ? (
+                  <p role="status">Cargando incidentes...</p>
+                ) : error ? (
+                  <div className="estado-box estado-error" role="alert">
+                    <p>{error}</p>
+                    <button
+                      type="button"
+                      className="btn-primario"
+                      onClick={() => void cargarDesdeUrl(URL_INCIDENTES)}
+                    >
+                      Reintentar
+                    </button>
+                  </div>
+                ) : (
+                  <IncidentForm
+                    totalIncidentes={incidentes.length}
+                    onAgregarIncidente={handleAgregarIncidente}
+                  />
+                )}
               </div>
             }
           />

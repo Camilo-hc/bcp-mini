@@ -18,7 +18,19 @@ export interface Incidente {
   rtoMin: number;
   minutosTranscurridos: number;
   reportadoPor: Rol;
+  descripcion?: string;
+  tecnico?: string;
   notasCierre?: string;
+}
+
+export interface IncidenteWebhook {
+  id: string;
+  sitio: string;
+  tipo: string;
+  severidad: "critica" | "alta" | "media" | "baja";
+  descripcion: string;
+  tecnico: string;
+  rtoMin: number;
 }
 
 // Genérico <T>: plantilla adaptable para cualquier respuesta de API o n8n
