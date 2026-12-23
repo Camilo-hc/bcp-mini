@@ -15,7 +15,8 @@
       "position": [
         0,
         0
-      ]
+      ],
+      "webhookId": "012e8969-3d93-4268-8f1d-22f96f902827"
     },
     {
       "parameters": {
@@ -307,8 +308,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1088,
-        -160
+        1408,
+        -304
       ]
     },
     {
@@ -344,6 +345,142 @@
         672,
         96
       ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ro2urU8ZiWHxdc8ihhxiOichlBljor_dXG44p835Nq8",
+          "mode": "list",
+          "cachedResultName": "BCP Mini - Gestión de Incidentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ro2urU8ZiWHxdc8ihhxiOichlBljor_dXG44p835Nq8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Incidentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ro2urU8ZiWHxdc8ihhxiOichlBljor_dXG44p835Nq8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sitio",
+              "displayName": "sitio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severidad",
+              "displayName": "severidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "descripcion",
+              "displayName": "descripcion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tecnico",
+              "displayName": "tecnico",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rtoMin",
+              "displayName": "rtoMin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recibidoEn",
+              "displayName": "recibidoEn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1088,
+        -176
+      ],
+      "id": "0dbfd1be-cf0e-4005-acb5-66790a08f93e",
+      "name": "Guardar incidente",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oKoBpHGg34BOu62V",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ ({\n  ok: false,\n  error: \"ERROR_ALMACENAMIENTO\",\n  mensaje: \"No se pudo confirmar el almacenamiento del incidente\",\n  id: $('Edit Fields').first().json.id\n}) }}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1408,
+        -144
+      ],
+      "id": "cd61ab6a-95dc-465c-b97f-82a75215bcf0",
+      "name": "Error almacenamiento"
     }
   ],
   "pinData": {},
@@ -392,28 +529,28 @@
       "main": [
         [
           {
-            "node": "Respuesta exitosa",
+            "node": "Guardar incidente",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Respuesta exitosa",
+            "node": "Guardar incidente",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Respuesta exitosa",
+            "node": "Guardar incidente",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Respuesta exitosa",
+            "node": "Guardar incidente",
             "type": "main",
             "index": 0
           }
@@ -426,13 +563,42 @@
           }
         ]
       ]
+    },
+    "Guardar incidente": {
+      "main": [
+        [
+          {
+            "node": "Respuesta exitosa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error almacenamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta exitosa": {
+      "main": [
+        []
+      ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
+  "versionId": "3b657a37-3cba-4484-b5e9-d60e1751b1e0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3159683127f45aac9363887287470a8f700d44ea41ad4fc38e7805a523a18796"
+  },
   "nodeGroups": [],
+  "id": "Jro9wJ9tKZvXjMYO",
   "tags": []
 }
