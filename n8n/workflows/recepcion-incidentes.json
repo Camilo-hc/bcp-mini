@@ -15,8 +15,7 @@
       "position": [
         0,
         0
-      ],
-      "webhookId": "012e8969-3d93-4268-8f1d-22f96f902827"
+      ]
     },
     {
       "parameters": {
@@ -351,17 +350,13 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "1Ro2urU8ZiWHxdc8ihhxiOichlBljor_dXG44p835Nq8",
-          "mode": "list",
-          "cachedResultName": "BCP Mini - Gestión de Incidentes",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ro2urU8ZiWHxdc8ihhxiOichlBljor_dXG44p835Nq8/edit?usp=drivesdk"
+          "value": "",
+          "mode": "list"
         },
         "sheetName": {
           "__rl": true,
-          "value": "gid=0",
-          "mode": "list",
-          "cachedResultName": "Incidentes",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ro2urU8ZiWHxdc8ihhxiOichlBljor_dXG44p835Nq8/edit#gid=0"
+          "value": "Incidentes",
+          "mode": "name"
         },
         "columns": {
           "mappingMode": "autoMapInputData",
@@ -457,12 +452,6 @@
       ],
       "id": "0dbfd1be-cf0e-4005-acb5-66790a08f93e",
       "name": "Guardar incidente",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "oKoBpHGg34BOu62V",
-          "name": "Google Sheets account"
-        }
-      },
       "onError": "continueErrorOutput"
     },
     {
@@ -588,17 +577,11 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "3b657a37-3cba-4484-b5e9-d60e1751b1e0",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "3159683127f45aac9363887287470a8f700d44ea41ad4fc38e7805a523a18796"
-  },
   "nodeGroups": [],
-  "id": "Jro9wJ9tKZvXjMYO",
   "tags": []
 }
