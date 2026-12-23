@@ -1,0 +1,438 @@
+{
+  "name": "02-webhook-incidente",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "incidente",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "8fb2d837-b8ca-43d6-a479-7d66c6b8d87b",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "343c728a-a274-47eb-8ae7-74257c204114",
+              "name": "id",
+              "value": "={{ $json.body.id }}",
+              "type": "string"
+            },
+            {
+              "id": "28db71fe-9f07-491e-ae11-c3c4b4db5a47",
+              "name": "tipo",
+              "value": "={{ $json.body.tipo }}",
+              "type": "string"
+            },
+            {
+              "id": "129a20ff-28b7-4de6-a161-9fe56e59deb5",
+              "name": "sitio",
+              "value": "={{ $json.body.sitio }}",
+              "type": "string"
+            },
+            {
+              "id": "3c6e98a4-4e1c-4339-ab86-c54b6dd76fd9",
+              "name": "severidad",
+              "value": "={{ ($json.body.severidad ?? '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "08e86f41-2951-4493-9a38-c21b16a926ef",
+              "name": "descripcion",
+              "value": "={{ $json.body.descripcion }}",
+              "type": "string"
+            },
+            {
+              "id": "5b3bb6dc-673b-40a1-9e99-7db734a956f6",
+              "name": "rtoMin",
+              "value": "={{ $json.body.rtoMin }}",
+              "type": "number"
+            },
+            {
+              "id": "73c2dfc6-805c-4564-a469-800410d0588f",
+              "name": "recibidoEn",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "58e08e42-b078-42f3-80d9-3b2b61bcbad7",
+              "name": "tecnico",
+              "value": "={{ $json.body.tecnico }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2888c76a-ef16-43b0-aac9-93eb52470365",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "08aca450-8007-4fea-9daf-64aeb3fa0b67",
+              "leftValue": "={{ $json.rtoMin }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "4a648e0e-9c43-4022-894d-626190534fbd",
+              "leftValue": "={{ ($json.sitio ?? '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "3799776f-54b5-44d0-bd21-58a560bb940d",
+              "leftValue": "={{ ($json.id ?? '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "ad030814-b94e-4d18-a1b2-c26dce1402c8",
+              "leftValue": "={{ ($json.tipo ?? '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "dcd8fdc8-3145-4358-9d8a-d9cf053ee517",
+              "leftValue": "={{ ($json.severidad ?? '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "23c562c7-7e8d-4591-8117-890710d58b43",
+              "leftValue": "={{ ($json.descripcion ?? '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "233552c5-c993-4803-aed6-c951d9c2eced",
+              "leftValue": "={{ ($json.tecnico ?? '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "eac42d0d-6d04-425d-a774-a087c19e380f",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.severidad }}",
+                    "rightValue": "critica",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "47d2276e-1e40-4efe-882c-1cdefda75f0a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "critica"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "b67f6673-830e-4e85-b400-51e291ec72f5",
+                    "leftValue": "={{ $json.severidad }}",
+                    "rightValue": "alta",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "alta"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "308574a0-9a93-432d-811e-643c6f1fb8a9",
+                    "leftValue": "={{ $json.severidad }}",
+                    "rightValue": "media",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "media"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "5546e043-8252-4406-a77b-da35985626e2",
+                    "leftValue": "={{ $json.severidad }}",
+                    "rightValue": "baja",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "baja"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "desconocida"
+        }
+      },
+      "id": "adfd3955-f87f-43b9-8c52-06b1c2922741",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        720,
+        -208
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ ({\n  ok: true,\n  id: $json.id,\n  sitio: $json.sitio,\n  severidad: $json.severidad,\n  mensaje: \"Incidente recibido por n8n\",\n  recibidoEn: $json.recibidoEn\n}) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "efe90041-42bd-4d7e-bfd2-b7a1d17ed628",
+      "name": "Respuesta exitosa",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1088,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ ({\n  ok: false,\n  error: \"SEVERIDAD_INVALIDA\",\n  mensaje: \"La severidad ingresada no es valida\",\n  severidadRecibida: $json.severidad,\n  valoresPermitidos: [\"critica\", \"alta\", \"media\", \"baja\"]\n}) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "ded8e004-0da0-4987-9c6f-e58b9850c4e2",
+      "name": "Error severidad",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1088,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ ({\n  ok: false,\n  error: \"DATOS_INVALIDOS\",\n  mensaje: \"Existen campos vacios o un RTO invalido\",\n  id: $json.id,\n  rtoMin: $json.rtoMin\n}) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "94b4ff91-e2ee-474d-9d8b-c1220185fbd4",
+      "name": "Error validacion",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        96
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error validacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Respuesta exitosa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta exitosa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta exitosa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta exitosa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error severidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
