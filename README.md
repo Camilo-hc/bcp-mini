@@ -98,6 +98,59 @@ npm start
 
 La maqueta se abre en `ejercicios/html-css/index.html`. El flujo `ejercicios/n8n/01-check-rto.json` compara minutos transcurridos con el objetivo de recuperación.
 
+## PWA y funcionamiento sin conexión
+
+La aplicación utiliza `vite-plugin-pwa` y Workbox para generar
+el Service Worker y administrar el almacenamiento de recursos
+en caché.
+
+### Ejecutar la versión compilada
+
+Desde el directorio `app/`:
+
+```powershell
+npm run build
+npm run preview
+```
+
+Abrir la dirección local indicada por Vite, normalmente
+http://localhost:4173/.
+
+### Pruebas realizadas
+
+Pruebas del 24 de diciembre de 2026 en Windows y Google Chrome,
+utilizando Chrome DevTools para simular la desconexión y una
+pantalla móvil de 400 × 595 píxeles.
+
+| Funcionalidad | Resultado |
+|---|---|
+| Apertura como PWA instalada en Windows | Correcto |
+| Registro y activación del Service Worker | Correcto |
+| Almacenamiento de recursos en caché | Correcto |
+| Recarga del panel sin conexión | Correcto |
+| Consulta de incidentes de ejemplo sin conexión | Correcto |
+| Navegación y recarga del detalle sin conexión | Correcto |
+| Acceso al formulario sin conexión | Correcto |
+| Envío de incidentes sin conexión | No disponible |
+| Persistencia del formulario tras recargar | No implementada |
+| Sincronización automática | No implementada |
+
+### Limitaciones actuales
+
+La aplicación permite consultar los datos estáticos previamente
+almacenados en caché. El envío de incidentes requiere conexión
+con el webhook de n8n.
+
+Los datos del formulario se mantienen en el estado de React y
+se pierden al recargar la página.
+
+Quedan pendientes la persistencia local de borradores,
+la gestión de incidentes pendientes, la sincronización
+controlada y la prevención de duplicados.
+
+La instalación en dispositivos móviles físicos aún no ha sido
+verificada.
+
 ## Alcance
 
 El panel compara valores de tiempo almacenados. Quedan pendientes la lectura remota, los identificadores únicos entre sesiones y la gestión de reintentos. La configuración PWA por sí sola no garantiza el envío sin conexión. Drive, avisos por Google Chat, informes RCA con Gemini y analítica con Looker Studio son líneas de trabajo futuras.
