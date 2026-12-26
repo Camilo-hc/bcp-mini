@@ -1,6 +1,10 @@
 # Contexto de desarrollo · bcp-mini
 
-**Corte del 24 de diciembre de 2026** · [Implementación de referencia en GitHub](https://github.com/Camilo-hc/bcp-mini/commit/bc2354d)
+**Actualizado el 26 de diciembre de 2026** · Clase 5 · Commit funcional local `958a484`.
+
+**Próxima sesión:** clase 6, idempotencia de la escritura en Google Sheets desde n8n. Primero comprobar qué ocurre cuando el webhook recibe dos veces el mismo incidente. La lectura del historial desde React viene después.
+
+[Instrucciones de instalación](README.md) · [Formulario](app/src/components/IncidentForm.tsx) · [Servicio HTTP](app/src/services/n8n.ts) · [Workflow exportado](n8n/workflows/recepcion-incidentes.json)
 
 ## Objetivo del proyecto
 
@@ -49,50 +53,31 @@ profesional.
 | Control de versiones | Git y GitHub |
 | Rama principal | main |
 
-Ruta local del proyecto:
+### Trabajo en dos computadores
 
-```text
-C:\Users\cahc2\Local\Proyectos\bcp-mini
-```
+| Equipo | Raíz del repositorio en PowerShell |
+|---|---|
+| Laptop | `$HOME\Local\Proyectos\bcp-mini` |
+| Segundo PC | `$HOME\Documents\Proyectos\bcp-mini` |
 
-Repositorio:
+En el segundo PC se usaron Node.js 22.15.0 y npm 10.9.2. PowerShell bloqueó `npm.ps1`. Los comandos `npm.cmd` funcionaron sin modificar la política de ejecución. La URL de producción se configuró en `app/.env` y Git confirmó que la ignora. En la laptop se usó `app/.env.local`.
 
-https://github.com/Camilo-hc/bcp-mini
+Cada equipo necesita su propia configuración local. Las variables `VITE_*` llegan al navegador. Mantener las credenciales de Google en n8n.
 
-La instancia de n8n Cloud utiliza un periodo de prueba limitado.
-Se deben priorizar las actividades que requieren esta plataforma
-antes de que termine el periodo gratuito.
+Repositorio: https://github.com/Camilo-hc/bcp-mini
 
 ## Punto de partida para la próxima sesión
 
-El recorrido completo **React → n8n → Google Sheets** fue
-probado desde el navegador con un incidente de Providencia.
+1. Comprobar el estado de Git en el equipo activo. El último resultado compartido mostró `958a484` en el segundo PC y `35d78c6` en `origin/main`. Confirmar la publicación del código y la documentación antes de cambiar de equipo.
+2. Revisar la vigencia de n8n Cloud. El 26 de diciembre el panel mostraba seis días restantes. La fecha exacta de vencimiento sigue sin confirmar. Priorizar la integración y el respaldo de los flujos.
+3. Abrir el workflow publicado `02-webhook-incidente` y revisar el nodo **Guardar incidente**. La versión probada añade una fila por solicitud válida mediante `Append Row`.
+4. Retomar desde la [práctica de la clase 6](#siguiente-práctica-guiada). Trabajar con datos ficticios y conservar el flujo publicado mientras se ensaya el cambio.
 
-La escritura quedó confirmada y el manejo de errores HTTP
-200, 400 y 500 fue probado durante las sesiones anteriores.
+**Resultado clave de la clase 5.** El navegador reutilizó el UUID después de un fallo offline. Solo el reintento llegó a almacenarse. Falta comprobar el caso en que el primer envío también llegó al servidor.
 
-La aplicación también fue compilada y probada como PWA en
-Windows. Se confirmó el funcionamiento offline de la interfaz,
-la navegación y la consulta de incidentes estáticos.
+**Lectura actual.** React sigue cargando cuatro ejemplos desde `/data/incidentes.json`. Al recargar se pierden los registros locales de la sesión. Las filas ya almacenadas permanecen en Sheets.
 
-El envío de incidentes continúa dependiendo de una conexión
-a Internet.
-
-La lista inicial sigue leyendo un archivo estático.
-
-Para reproducir el entorno, consultar el [README](README.md).
-
-**Próximo objetivo de aprendizaje:** identificadores únicos,
-idempotencia y prevención de incidentes duplicados.
-
-Actualmente, un incidente nuevo puede desaparecer del panel
-después de recargar la aplicación aunque permanezca almacenado
-en Google Sheets.
-
-Si la lista vuelve a tener cuatro ejemplos, el siguiente ID
-calculado volverá a ser `INC-05`.
-
-## Avance de las cuatro clases
+## Avance de las cinco clases
 
 | Día | Trabajo realizado | Evidencia |
 |---|---|---|
@@ -100,6 +85,7 @@ calculado volverá a ser `INC-05`.
 | Martes 22 | Integración del formulario React con n8n, TypeScript, fetch, variables de entorno y manejo de errores. | [77645b4](https://github.com/Camilo-hc/bcp-mini/commit/77645b4) |
 | Miércoles 23 | OAuth 2.0, Google Sheets, persistencia, error HTTP 500, recuperación del servicio, diagnóstico de CORS e integración End-to-End. | [24b6321](https://github.com/Camilo-hc/bcp-mini/commit/24b6321) y [889ce3a](https://github.com/Camilo-hc/bcp-mini/commit/889ce3a) |
 | Jueves 24 | Arquitectura PWA, Manifest, Service Worker, Workbox, estrategias de caché, compilación, instalación y pruebas offline. | Apertura en Windows, navegación offline, simulación móvil y comprobación de pérdida de datos del formulario. |
+| Viernes 25 y sábado 26 | UUID v4, reintentos, `useRef` y pruebas P01–P06. | Commit `958a484`. Mismo ID tras desconexión y nuevo ID para otro incidente. |
 
 ## Arquitectura actual
 
@@ -140,7 +126,9 @@ en un solo nodo de Google Sheets.
 ### Frontend
 
 - [IncidentForm.tsx](app/src/components/IncidentForm.tsx)
-  calcula el ID con el total visible más uno.
+  valida los campos y genera `INC-${crypto.randomUUID()}` cuando `idPendiente.current` es `null`. La prop `totalIncidentes` se eliminó de `IncidentForm` y `App`.
+- `useRef` conserva el ID entre renderizaciones. El éxito lo libera antes de ejecutar `onAgregarIncidente`. El bloque `catch` lo conserva y `finally` restablece `enviando`.
+- El botón y los campos quedan deshabilitados durante la petición.
 - El estado `enviando` limita envíos simultáneos en esa
   instancia del formulario.
 - La aplicación incorpora el incidente localmente después
@@ -418,6 +406,44 @@ Para una aplicación de continuidad operacional es importante
 informar al usuario sobre el estado de conectividad, la
 antigüedad de los datos y el resultado real de cada envío.
 
+## Clase 5 · Identidad de incidentes y reintentos
+
+### Problema reproducido
+
+El cálculo anterior, `totalIncidentes + 1`, dependía del número de incidentes visibles. La hoja contenía tres filas con `INC-05`. Una correspondía a Providencia y dos a envíos manuales de Nodo Concepción. El historial de n8n confirmó dos ejecuciones para Concepción. La evidencia permite distinguir una colisión entre incidentes diferentes de una repetición del registro.
+
+### Decisiones técnicas
+
+- Generar el UUID en React permite asignar identidad antes de contactar con n8n, incluso sin conexión. El prefijo `INC-` más el UUID completo ocupa 40 caracteres. El campo `id` sigue siendo un `string`.
+- Validar antes de generar el ID evita asignarlo a un primer intento con datos inválidos.
+- Conservar el ID en `useRef<string | null>(null)` permite repetir el envío desde el mismo formulario. La referencia se pierde al desmontarlo o recargar la página.
+- Los campos se conservan en `useState`. Tras cualquier error, editar el formulario puede reutilizar el mismo UUID con datos diferentes. Queda por decidir cómo corregir una entrada rechazada y cómo iniciar un incidente distinto.
+- El webhook acepta un ID de texto no vacío. Los registros antiguos y los ejemplos estáticos mantienen sus identificadores previos.
+
+### Evidencia del 26 de diciembre
+
+En Chrome se generaron 10.000 UUID y se observaron 10.000 valores distintos en un `Set`. Volver a insertar el primero mantuvo el tamaño. Con DevTools en modo Offline se creó un UUID adicional y el conjunto llegó a 10.001. La muestra no demuestra que las colisiones sean imposibles.
+
+| Prueba | Resultado observado |
+|---|---|
+| P01 · Alta | Nodo Temuco recibió un UUID y quedó en la fila 8. El ID de React coincidió con el almacenado. |
+| P02 · Recarga | Tras recargar, Nodo Rancagua recibió otro UUID. Se conservaron las filas 8 y 9. |
+| P03 · Validaciones | Se informó la revisión de sitio vacío, tipo sin seleccionar, RTO 0 y −30, técnico con espacios y descripción vacía. Hubo registros adicionales rotulados P03. No se verificó por separado el tráfico de las seis pruebas negativas. |
+| P04 · Sin conexión | La solicitud falló con `Failed to fetch`. Se conservaron los campos, el botón volvió a habilitarse y el payload contenía el UUID. |
+| P05 · Reintento | Al volver a No throttling sin editar ni recargar, el segundo POST utilizó exactamente el mismo UUID. HTTP 200 y una fila con ese ID en Sheets. |
+| P06 · Nuevo incidente | Nodo Iquique recibió otro UUID y HTTP 200. La fila 13 conservó el nuevo registro y la 12 permaneció intacta. |
+
+El ID de P04 y P05 fue `INC-a0e2c4be-b306-4026-9ec2-210ef073d619`. La hoja mostraba 12 registros al finalizar P06 y el panel local mostraba ocho. Cada vista utilizaba un origen de datos diferente.
+
+P06 verifica el resultado visible. Como el formulario se desmonta al volver al listado, la prueba por sí sola no aísla el efecto de asignar `null` a la referencia.
+
+### Verificaciones de desarrollo
+
+- `npm.cmd run build` completó TypeScript y Vite. Workbox informó 12 entradas de precaché y 292,03 KiB.
+- `npm.cmd run lint` informó cero errores y cero advertencias.
+- `npm.cmd ci` informó cuatro vulnerabilidades moderadas y una advertencia de obsolescencia de `glob`. Pendiente revisar `npm.cmd audit` y evaluar compatibilidad antes de actualizar.
+- El commit funcional `958a484` contiene cambios en `App.tsx` e `IncidentForm.tsx`. El flujo de n8n continúa sin deduplicación.
+
 ## Diagnóstico para futuras pruebas
 
 | Señal | Qué revisar primero |
@@ -469,8 +495,10 @@ una prueba válida.
 | Consulta offline de datos estáticos | Probada |
 | Apertura de PWA en Windows | Probada |
 | Diseño móvil | Probado mediante simulación |
-| Identificadores únicos | Pendiente |
-| Idempotencia | Pendiente |
+| UUID v4 generado en React | Probado con y sin conexión |
+| Reintento manual con el mismo UUID | Probado sin desmontar el formulario |
+| Gestión de cambios tras un error | Pendiente |
+| Idempotencia en n8n | Pendiente |
 | Lectura desde Google Sheets | Pendiente |
 | Persistencia de borradores | Pendiente |
 | Sincronización offline | Pendiente |
@@ -485,59 +513,33 @@ una prueba válida.
 
 ## Siguiente práctica guiada
 
-### Tema principal
+### Clase 6 · Evitar filas duplicadas en n8n
 
-Identificadores únicos, idempotencia y prevención de incidentes
-duplicados.
+**Pregunta inicial.** Si Sheets guarda la fila y el navegador pierde la respuesta, ¿cómo puede el usuario reintentar sin crear otro registro?
 
-### Problema actual
+1. Explicar la diferencia entre el fallo offline de P04 y una respuesta perdida después de guardar. Revisar la secuencia de escritura y confirmación.
+2. Preparar una copia de prueba del workflow y una pestaña aislada con los ocho encabezados. Verificar el destino antes de enviar datos.
+3. Crear un incidente ficticio con un UUID nuevo. Guardar el JSON una sola vez y enviarlo dos veces de manera secuencial desde PowerShell. Anotar códigos HTTP, ejecuciones y filas con ese ID antes de modificar el flujo.
+4. Mantener las validaciones antes de consultar Sheets. Comprobar por separado una búsqueda sin coincidencias y un error de lectura. Solo una búsqueda exitosa sin coincidencias permite insertar.
+5. Comparar los datos normalizados de la solicitud con los de la fila existente. Excluir `recibidoEn`, que n8n genera en cada ejecución. Acordar el contrato de respuesta antes de modificar React.
+6. Repetir las pruebas y revisar las ejecuciones antes de publicar. Exportar y revisar una copia limpia del workflow. Actualizar ambos documentos.
 
-El identificador de un incidente se genera a partir del número
-de incidentes visibles en la aplicación.
+### Criterios propuestos para la clase 6
 
-```typescript
-totalIncidentes + 1
-```
+| Caso | Resultado esperado |
+|---|---|
+| ID nuevo y datos válidos | Insertar una fila y responder 200 con el ID recibido. |
+| Mismo ID y mismos datos | Responder 200 con la confirmación original y conservar una sola fila y su fecha inicial. |
+| Mismo ID y datos diferentes | Preservar la fila original. Evaluar HTTP 409 para informar del conflicto. |
+| Varias coincidencias preexistentes | Señalar la inconsistencia y evitar otra inserción. No elegir ni borrar filas automáticamente. |
+| Datos inválidos o severidad desconocida | Mantener los errores HTTP 400 actuales sin escribir. |
+| Fallo de consulta o almacenamiento | Responder con un error controlado. Mantener el tratamiento HTTP 500 y evitar inserciones a ciegas. |
 
-Después de recargar React, los incidentes agregados localmente
-desaparecen del estado y la lista vuelve a cargar los cuatro
-ejemplos estáticos.
+**Límite de la primera solución.** Dos ejecuciones simultáneas pueden consultar antes de que cualquiera escriba. Las pruebas secuenciales no garantizan unicidad bajo concurrencia. Estudiar una operación atómica o una restricción de unicidad al incorporar el backend.
 
-Esto permite reutilizar identificadores que podrían existir
-previamente en Google Sheets.
+### Lectura remota posterior
 
-Además, si Google Sheets almacena un incidente y la respuesta
-no llega al navegador, un reintento podría generar una fila
-duplicada.
-
-### Desarrollo propuesto de la clase
-
-1. Explicar la diferencia entre un identificador único y un
-   contador basado en registros visibles.
-2. Comprender el concepto de UUID.
-3. Comprender el concepto de idempotencia.
-4. Analizar las consecuencias de los reintentos HTTP.
-5. Reproducir el problema actual utilizando datos ficticios.
-6. Registrar un incidente y anotar su identificador.
-7. Recargar React y comparar el listado con Google Sheets.
-8. Revisar cómo se calcula el identificador actual.
-9. Decidir dónde generar el identificador.
-10. Definir cómo conservarlo durante un reintento.
-11. Diseñar un mecanismo para detectar solicitudes previamente
-    procesadas.
-12. Implementar la solución progresivamente.
-13. Realizar pruebas positivas y negativas.
-14. Actualizar documentación y respaldar los cambios.
-
-### Criterios de aceptación
-
-- Dos incidentes distintos deben conservar identificadores
-  distintos, incluso después de recargar la aplicación.
-- Un reintento del mismo incidente debe conservar su identidad.
-- Repetir el mismo envío debe dejar una sola fila almacenada.
-- Los incidentes válidos deben seguir almacenándose correctamente.
-- Las validaciones existentes deben mantenerse operativas.
-- Los errores deben continuar generando respuestas controladas.
+Separar la búsqueda por ID del flujo que alimentará el listado de React. Definir cómo representar los campos ausentes, convertir severidades y combinar registros remotos y locales sin duplicarlos. Probar una recarga y verificar que un incidente guardado siga visible.
 
 ## Plan de trabajo pendiente
 
@@ -549,11 +551,10 @@ según el tiempo disponible y la vigencia de n8n Cloud.
 
 ### Prioridad 1 · Integridad de datos
 
-- Identificadores únicos.
-- UUID.
-- Idempotencia.
-- Prevención de duplicados.
-- Gestión de reintentos.
+- Idempotencia de los reintentos en el servidor.
+- Detección de conflictos y registros duplicados existentes.
+- Tratamiento de datos editados tras un error de envío.
+- Revisión de las garantías bajo concurrencia.
 
 ### Prioridad 2 · Integraciones con n8n Cloud
 
@@ -606,31 +607,46 @@ según el tiempo disponible y la vigencia de n8n Cloud.
 
 ### Abrir el proyecto
 
+Elegir la ruta del equipo activo.
+
 ```powershell
-Set-Location "C:\Users\cahc2\Local\Proyectos\bcp-mini"
-code .
+# Laptop
+Set-Location "$HOME\Local\Proyectos\bcp-mini"
+```
+
+```powershell
+# Segundo PC
+Set-Location "$HOME\Documents\Proyectos\bcp-mini"
+```
+
+Desde la raíz, revisar el estado y el historial. Al cambiar de equipo, comprobar que los cambios se publicaron y ejecutar `git pull --ff-only` con el árbol limpio. Si las ramas divergieron, revisar los commits antes de continuar.
+
+```powershell
 git status
+git log --oneline -5
 ```
 
-### Ejecutar durante el desarrollo
+En el segundo PC, si `code .` falla al resolver rutas de otro perfil, utilizar el ejecutable de la instalación del usuario.
 
 ```powershell
-Set-Location "C:\Users\cahc2\Local\Proyectos\bcp-mini\app"
-npm run dev
+& "$env:LOCALAPPDATA\Programs\Microsoft VS Code\Code.exe" .
 ```
 
-### Verificar el código
+### Desarrollo y verificación
+
+Desde la raíz, entrar en `app`. Ejecutar `npm.cmd ci` al instalar el proyecto o actualizar las dependencias desde el lockfile.
 
 ```powershell
-npm run lint
-npm run build
+Set-Location .\app
+npm.cmd run dev
 ```
 
-### Probar la PWA compilada
+Para las verificaciones, usar otra terminal situada en `app`.
 
 ```powershell
-npm run build
-npm run preview
+npm.cmd run lint
+npm.cmd run build
+npm.cmd run preview
 ```
 
 ### Revisar cambios antes del respaldo
