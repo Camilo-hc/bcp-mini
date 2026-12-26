@@ -236,10 +236,7 @@ function App() {
                     </button>
                   </div>
                 ) : (
-                  <IncidentForm
-                    totalIncidentes={incidentes.length}
-                    onAgregarIncidente={handleAgregarIncidente}
-                  />
+                  <IncidentForm onAgregarIncidente={handleAgregarIncidente}/>
                 )}
               </div>
             }

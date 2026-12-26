@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useState, useRef, type FormEvent } from "react";
 import type { Incidente, Rol, Severidad } from "../types/bcp";
 import { enviarIncidenteN8n } from "../services/n8n";
 
+// Opciones de severidad
 const SEVERIDADES: Severidad[] = [
   "Baja",
   "Media",
@@ -9,6 +10,7 @@ const SEVERIDADES: Severidad[] = [
   "Crítica",
 ];
 
+// Roles disponibles
 const ROLES: Rol[] = [
   "EHSQ",
   "Gerencia",
@@ -17,13 +19,12 @@ const ROLES: Rol[] = [
   "Tecnico",
 ];
 
+// Propiedades del formulario
 interface IncidentFormProps {
-  totalIncidentes: number;
   onAgregarIncidente: (nuevo: Incidente) => void;
 }
 
 export function IncidentForm({
-  totalIncidentes,
   onAgregarIncidente,
 }: IncidentFormProps) {
 
@@ -36,106 +37,121 @@ export function IncidentForm({
   const [tecnico, setTecnico] = useState("");
   const [descripcion, setDescripcion] = useState("");
 
-  // Estado de errores
+  // Estados de error y envío
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
+  // Conservar el identificador durante los reintentos
+  const idPendiente = useRef<string | null>(null);
+
   // Procesar el envío del formulario
-  async function handleSubmit(evento: FormEvent<HTMLFormElement>) {
-  evento.preventDefault();
+  async function handleSubmit(
+    evento: FormEvent<HTMLFormElement>
+  ) {
+    evento.preventDefault();
 
-  // Evitar envíos mientras existe una petición en curso
-  if (enviando) return;
+    // Evitar envíos mientras existe una petición en curso
+    if (enviando) return;
 
-  setError(null);
-
-  // Normalización
-  const sitioLimpio = sitio.trim();
-  const tipoLimpio = tipo.trim();
-  const tecnicoLimpio = tecnico.trim();
-  const descripcionLimpia = descripcion.trim();
-  const rtoNumerico = Number(rtoMin);
-
-  // Validaciones
-  if (!sitioLimpio) {
-    setError("Debes ingresar el sitio afectado.");
-    return;
-  }
-
-  if (!tipoLimpio) {
-    setError("Debes seleccionar el tipo de incidente.");
-    return;
-  }
-
-  if (!Number.isFinite(rtoNumerico) || rtoNumerico <= 0) {
-    setError("El RTO objetivo debe ser mayor a 0 minutos.");
-    return;
-  }
-
-  if (!tecnicoLimpio) {
-    setError("Debes ingresar el nombre del técnico.");
-    return;
-  }
-
-  if (!descripcionLimpia) {
-    setError("Debes ingresar una descripción del incidente.");
-    return;
-  }
-
-  // Generar identificador
-  const numero = String(totalIncidentes + 1).padStart(2, "0");
-
-  // Construir el incidente
-  const nuevoIncidente: Incidente = {
-    id: `INC-${numero}`,
-    sitio: sitioLimpio,
-    tipo: tipoLimpio,
-    severidad,
-    estado: "Abierto",
-    rtoMin: rtoNumerico,
-    minutosTranscurridos: 0,
-    reportadoPor,
-    tecnico: tecnicoLimpio,
-    descripcion: descripcionLimpia,
-  };
-
-  try {
-    // Activar estado de carga
-    setEnviando(true);
-
-    // Enviar incidente a n8n
-    const respuesta = await enviarIncidenteN8n(nuevoIncidente);
-
-    // Comprobar respuesta en la consola
-    console.log("Respuesta de n8n:", respuesta);
-
-    // Registrar localmente tras recibir confirmación
-    onAgregarIncidente(nuevoIncidente);
-
-    // Limpiar formulario
-    setSitio("");
-    setTipo("");
-    setSeveridad("Media");
-    setRtoMin("");
-    setReportadoPor("NOC/SOC");
-    setTecnico("");
-    setDescripcion("");
     setError(null);
 
-  } catch (error) {
-    console.error("Error al enviar el incidente:", error);
+    // Normalización de datos
+    const sitioLimpio = sitio.trim();
+    const tipoLimpio = tipo.trim();
+    const tecnicoLimpio = tecnico.trim();
+    const descripcionLimpia = descripcion.trim();
+    const rtoNumerico = Number(rtoMin);
 
-    setError(
-      error instanceof Error
-        ? error.message
-        : "Ocurrió un error inesperado al enviar el incidente."
-    );
+    // Validar sitio
+    if (!sitioLimpio) {
+      setError("Debes ingresar el sitio afectado.");
+      return;
+    }
 
-  } finally {
-    // Desactivar estado de carga
-    setEnviando(false);
+    // Validar tipo de incidente
+    if (!tipoLimpio) {
+      setError("Debes seleccionar el tipo de incidente.");
+      return;
+    }
+
+    // Validar RTO
+    if (!Number.isFinite(rtoNumerico) || rtoNumerico <= 0) {
+      setError("El RTO objetivo debe ser mayor a 0 minutos.");
+      return;
+    }
+
+    // Validar técnico
+    if (!tecnicoLimpio) {
+      setError("Debes ingresar el nombre del técnico.");
+      return;
+    }
+
+    // Validar descripción
+    if (!descripcionLimpia) {
+      setError("Debes ingresar una descripción del incidente.");
+      return;
+    }
+
+    // Generar un UUID únicamente si no existe uno pendiente
+    if (idPendiente.current === null) {
+      idPendiente.current = `INC-${crypto.randomUUID()}`;
+    }
+
+    // Construir el incidente
+    const nuevoIncidente: Incidente = {
+      id: idPendiente.current,
+      sitio: sitioLimpio,
+      tipo: tipoLimpio,
+      severidad,
+      estado: "Abierto",
+      rtoMin: rtoNumerico,
+      minutosTranscurridos: 0,
+      reportadoPor,
+      tecnico: tecnicoLimpio,
+      descripcion: descripcionLimpia,
+    };
+
+    try {
+      // Activar estado de carga
+      setEnviando(true);
+
+      // Enviar incidente a n8n
+      const respuesta = await enviarIncidenteN8n(nuevoIncidente);
+
+      // Comprobar respuesta en la consola
+      console.log("Respuesta de n8n:", respuesta);
+
+      // Limpiar el identificador después de la confirmación
+      idPendiente.current = null;
+
+      // Registrar localmente el incidente confirmado
+      onAgregarIncidente(nuevoIncidente);
+
+      // Limpiar formulario
+      setSitio("");
+      setTipo("");
+      setSeveridad("Media");
+      setRtoMin("");
+      setReportadoPor("NOC/SOC");
+      setTecnico("");
+      setDescripcion("");
+      setError(null);
+
+    } catch (error) {
+      // Conservar el identificador para permitir reintentos
+      console.error("Error al enviar el incidente:", error);
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Ocurrió un error inesperado al enviar el incidente."
+      );
+
+    } finally {
+      // Desactivar estado de carga
+      setEnviando(false);
+    }
   }
-}
 
   return (
     <section
@@ -158,7 +174,9 @@ export function IncidentForm({
 
         {/* Sitio afectado */}
         <div className="form-campo">
-          <label htmlFor="sitio">Sitio afectado</label>
+          <label htmlFor="sitio">
+            Sitio afectado
+          </label>
 
           <input
             id="sitio"
@@ -169,13 +187,16 @@ export function IncidentForm({
               if (error) setError(null);
             }}
             placeholder="Ej. Nodo Antofagasta"
+            disabled={enviando}
             required
           />
         </div>
 
         {/* Tipo de incidente */}
         <div className="form-campo">
-          <label htmlFor="tipo">Tipo de incidente</label>
+          <label htmlFor="tipo">
+            Tipo de incidente
+          </label>
 
           <select
             id="tipo"
@@ -184,9 +205,12 @@ export function IncidentForm({
               setTipo(e.target.value);
               if (error) setError(null);
             }}
+            disabled={enviando}
             required
           >
-            <option value="">Selecciona una opción...</option>
+            <option value="">
+              Selecciona una opción...
+            </option>
 
             <option value="Corte de energía">
               Corte de energía
@@ -209,7 +233,9 @@ export function IncidentForm({
         {/* Severidad y RTO */}
         <div className="form-fila">
           <div className="form-campo">
-            <label htmlFor="severidad">Severidad</label>
+            <label htmlFor="severidad">
+              Severidad
+            </label>
 
             <select
               id="severidad"
@@ -217,6 +243,7 @@ export function IncidentForm({
               onChange={(e) =>
                 setSeveridad(e.target.value as Severidad)
               }
+              disabled={enviando}
             >
               {SEVERIDADES.map((nivel) => (
                 <option key={nivel} value={nivel}>
@@ -241,6 +268,7 @@ export function IncidentForm({
                 if (error) setError(null);
               }}
               placeholder="Ej. 120"
+              disabled={enviando}
               required
             />
           </div>
@@ -258,6 +286,7 @@ export function IncidentForm({
             onChange={(e) =>
               setReportadoPor(e.target.value as Rol)
             }
+            disabled={enviando}
           >
             {ROLES.map((rol) => (
               <option key={rol} value={rol}>
@@ -267,7 +296,7 @@ export function IncidentForm({
           </select>
         </div>
 
-        {/* NUEVO CAMPO: Técnico responsable */}
+        {/* Técnico responsable */}
         <div className="form-campo">
           <label htmlFor="tecnico">
             Técnico responsable
@@ -282,11 +311,12 @@ export function IncidentForm({
               if (error) setError(null);
             }}
             placeholder="Ej. Juan Pérez"
+            disabled={enviando}
             required
           />
         </div>
 
-        {/* NUEVO CAMPO: Descripción */}
+        {/* Descripción del incidente */}
         <div className="form-campo">
           <label htmlFor="descripcion">
             Descripción del incidente
@@ -301,13 +331,18 @@ export function IncidentForm({
             }}
             placeholder="Describe lo ocurrido en el sitio..."
             rows={4}
+            disabled={enviando}
             required
           />
         </div>
 
         {/* Botón de registro */}
-        <button type="submit" className="btn-primario">
-          Registrar Incidente
+        <button
+          type="submit"
+          className="btn-primario"
+          disabled={enviando}
+        >
+          {enviando ? "Enviando..." : "Registrar Incidente"}
         </button>
       </form>
     </section>
